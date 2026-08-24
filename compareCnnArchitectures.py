@@ -54,21 +54,10 @@ def model_baseline_nopool():
 
 def model_gap():
     inputs = keras.Input(shape=(8,8,1))
-    x = layers.Conv2D(16, 3, padding="same")(inputs)
-    x = layers.BatchNormalization()(x)
-    x = layers.ReLU()(x)
-
-    x = layers.Conv2D(32, 3, padding="same")(x)
-    x = layers.BatchNormalization()(x)
-    x = layers.ReLU()(x)
-
-    x = layers.Conv2D(32, 3, padding="same")(x)
-    x = layers.BatchNormalization()(x)
-    x = layers.ReLU()(x)
-
+    x = layers.Conv2D(16, 3, padding="same", activation="relu")(inputs)
+    x = layers.Conv2D(32, 3, padding="same", activation="relu")(x)
+    x = layers.Conv2D(32, 3, padding="same", activation="relu")(x)
     x = layers.GlobalAveragePooling2D()(x)
-    x = layers.Dense(32, activation="relu")(x)
-    x = layers.Dropout(0.3)(x)
     out = layers.Dense(1, activation="sigmoid")(x)
     return keras.Model(inputs, out)
 
@@ -77,7 +66,6 @@ def model_small():
     x = layers.Conv2D(16, 3, padding="same", activation="relu")(inputs)
     x = layers.Conv2D(32, 3, padding="same", activation="relu")(x)
     x = layers.GlobalAveragePooling2D()(x)
-    x = layers.Dense(16, activation="relu")(x)
     out = layers.Dense(1, activation="sigmoid")(x)
     return keras.Model(inputs, out)
 
@@ -121,6 +109,9 @@ for name, builder in MODELS.items():
     y_pred = model.predict(X_val)[:,0]
     y_bin = (y_pred > 0.5).astype(np.int32)
 
+    accuracy = accuracy_score(Y_val, y_bin)
+    precision = precision_score(Y_val, y_bin)
+    recall = recall_score(Y_val, y_bin)
     f1 = f1_score(Y_val, y_bin)
 
     params = model.count_params()
@@ -129,6 +120,9 @@ for name, builder in MODELS.items():
         "model": name,
         "params": params,
         "train_time_s": train_time,
+        "accuracy_val": accuracy,
+        "precision_val": precision,
+        "recall_val": recall,
         "f1_val": f1,
     })
 
@@ -139,6 +133,7 @@ for name, builder in MODELS.items():
 # ================================
 
 df = pd.DataFrame(results)
-df.to_csv("model_comparison.csv", index=False)
+pd.options.display.float_format = "{:.4f}".format
+df.to_csv("model_comparison.csv", index=False, float_format="%.4f")
 print("\nSaved model_comparison.csv")
 print(df)
