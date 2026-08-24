@@ -57,7 +57,7 @@ plt.plot(thresholds, recalls, label="Recall")
 plt.plot(thresholds, f1s, label="F1-score", linewidth=2)
 
 # chosen threshold (center of plateau, not necessarily best_t)
-CHOSEN_THRESHOLD = 0.57
+CHOSEN_THRESHOLD = 0.55
 plt.axvline(
     CHOSEN_THRESHOLD,
     color="k",

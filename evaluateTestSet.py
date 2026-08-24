@@ -13,7 +13,7 @@ from sklearn.metrics import (
 # ================================
 # Config (Frozen)
 # ================================
-THRESHOLD = 0.57
+THRESHOLD = 0.55
 
 # ================================
 # Load model and TEST set
