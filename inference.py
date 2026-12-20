@@ -23,6 +23,8 @@ def predict_matrix(matrix):
     delta = background - matrix
     delta[delta < 0] = 0
 
+    delta = np.flipud(np.fliplr(delta))
+
     # Normalize
     delta_norm = delta / 400.0
 
@@ -37,6 +39,24 @@ def predict_matrix(matrix):
     return valid_score, delta
 
 # =============================
+# Compute centroid
+# =============================
+def compute_centroid(delta):
+    h, w = delta.shape  # 8x8
+
+    total = np.sum(delta)
+
+    if total == 0:
+        return None, None  # avoid division by zero
+
+    y_indices, x_indices = np.indices((h, w))
+
+    cx = np.sum(delta * x_indices) / total
+    cy = np.sum(delta * y_indices) / total
+
+    return cx, cy
+
+# =============================
 # Serial reader
 # =============================
 
@@ -47,8 +67,7 @@ def read_matrix_from_serial(serial_port):
     fig, ax = plt.subplots()
     img = ax.imshow(np.zeros((8, 8)), cmap='gray', vmin=0, vmax=400)
 
-    vline = ax.axvline(3.5, color='red', linewidth=2)
-    ax.set_title("Waiting for data...")
+    centroid_plot, = ax.plot([], [], 'rx', markersize=12, markeredgewidth=3)
 
     while True:
         if ser.in_waiting > 0:
@@ -78,14 +97,25 @@ def read_matrix_from_serial(serial_port):
                 # Update image (SHOW DELTA, NOT RAW!)
                 img.set_data(delta)
 
+
                 # Decision
-                if valid_score > 0.7:
+                if valid_score > 0.55:
                     title = f"VALID object | valid={valid_score:.2f}"
+                    cx, cy = compute_centroid(delta)
                     print(title)
                 else:
                     title = f"INVALID scene | valid={valid_score:.2f}"
+                    cx = -1;
+                    cy = -1;
                     print(title)
 
+                # ---- CENTROID ----
+                if cx is not None:
+                    centroid_plot.set_data([cx], [cy])
+                    print(cx, cy)
+                else:
+                    centroid_plot.set_data([], [])
+                
                 ax.set_title(title)
 
                 fig.canvas.draw()

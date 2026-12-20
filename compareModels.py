@@ -9,11 +9,12 @@ from sklearn.metrics import (
     confusion_matrix,
     ConfusionMatrixDisplay,
 )
+import seaborn as sns
 
 # ================================
 # Config
 # ================================
-THRESHOLD = 0.57
+THRESHOLD = 0.73
 
 # ================================
 # Load test set
@@ -84,25 +85,45 @@ m_f = metrics(Y_test, y_float)
 m_i = metrics(Y_test, y_int8)
 
 print("\n=== TEST SET RESULTS (TFLite) ===")
-print("FLOAT:", m_f)
+print("FLOAT32:", m_f)
 print("INT8 :", m_i)
 
 # ================================
 # Confusion matrices
 # ================================
+cm_float = confusion_matrix(Y_test, y_float)
+cm_int8  = confusion_matrix(Y_test, y_int8)
+
 fig, ax = plt.subplots(1, 2, figsize=(10, 4))
 
-ConfusionMatrixDisplay(
-    confusion_matrix(Y_test, y_float),
-    display_labels=["Invalid", "Valid"]
-).plot(ax=ax[0], colorbar=False)
-ax[0].set_title("TFLite FLOAT")
+# ---- FLOAT32 ----
+sns.heatmap(
+    cm_float,
+    annot=True,
+    fmt="d",
+    cmap="Blues",
+    cbar=False,
+    xticklabels=["Invalid", "Valid"],
+    yticklabels=["Invalid", "Valid"],
+    ax=ax[0]
+)
+ax[0].set_xlabel("Predicted")
+ax[0].set_ylabel("Real")
+ax[0].set_title("TFLite FLOAT32")
 
-ConfusionMatrixDisplay(
-    confusion_matrix(Y_test, y_int8),
-    display_labels=["Invalid", "Valid"]
-).plot(ax=ax[1], colorbar=False)
+# ---- INT8 ----
+sns.heatmap(
+    cm_int8,
+    annot=True,
+    fmt="d",
+    cmap="Blues",
+    cbar=False,
+    xticklabels=["Invalid", "Valid"],
+    yticklabels=["Invalid", "Valid"],
+    ax=ax[1]
+)
+ax[1].set_xlabel("Predicted")
+ax[1].set_ylabel("Real")
 ax[1].set_title("TFLite INT8")
 
-plt.tight_layout()
 plt.show()
